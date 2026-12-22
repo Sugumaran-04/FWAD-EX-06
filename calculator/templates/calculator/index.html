@@ -1,0 +1,365 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Standard Calculator</title>
+    <style>
+        :root {
+            --bg: #f3f6fb;
+            --card: #ffffff;
+            --accent: #4f6ef7;
+            --accent-dark: #3b57d6;
+            --op: #f0f3ff;
+            --op-text: #3b57d6;
+            --danger: #f06565;
+            --text: #1f2a44;
+            --muted: #7a869a;
+            --display-bg: #f7f9fc;
+            --shadow: 0 12px 30px rgba(31, 42, 68, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #e8eeff 0%, #f9fbff 50%, #eef3ff 100%);
+            padding: 24px;
+            color: var(--text);
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 380px;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 24px;
+        }
+
+        .calc-header {
+            margin-bottom: 18px;
+        }
+
+        .calc-header h1 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .calc-header p {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .display {
+            background: var(--display-bg);
+            border: 1px solid #e6eaf2;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 18px;
+            text-align: right;
+            min-height: 88px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 6px;
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .expression {
+            font-size: 0.95rem;
+            color: var(--muted);
+            min-height: 1.2em;
+        }
+
+        .result {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text);
+            min-height: 1.2em;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f6f7fb;
+            color: var(--text);
+            transition: transform 0.05s ease, background 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        button:hover {
+            background: #eceff7;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .btn-op {
+            background: var(--op);
+            color: var(--op-text);
+        }
+
+        .btn-op:hover {
+            background: #e3e8ff;
+        }
+
+        .btn-clear {
+            background: #fdecec;
+            color: var(--danger);
+        }
+
+        .btn-clear:hover {
+            background: #fbdede;
+        }
+
+        .btn-equal {
+            background: var(--accent);
+            color: #ffffff;
+            grid-column: span 2;
+            box-shadow: 0 6px 14px rgba(79, 110, 247, 0.3);
+        }
+
+        .btn-equal:hover {
+            background: var(--accent-dark);
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        .footer-note {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #9aa3b5;
+        }
+
+        @media (max-width: 420px) {
+            .calculator {
+                padding: 18px;
+            }
+            button {
+                padding: 14px;
+                font-size: 1rem;
+            }
+            .result {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="calc-header">
+            <h1>Standard Calculator</h1>
+            <p>Simple, fast, and accurate calculations</p>
+        </div>
+
+        <div class="display">
+            <div class="expression" id="expression">&nbsp;</div>
+            <div class="result" id="result">0</div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-clear" onclick="clearAll()">C</button>
+            <button class="btn-clear" onclick="deleteLast()">DEL</button>
+            <button class="btn-op" onclick="appendOperator('%')">%</button>
+            <button class="btn-op" onclick="appendOperator('/')">&divide;</button>
+
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="btn-op" onclick="appendOperator('*')">&times;</button>
+
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="btn-op" onclick="appendOperator('-')">&minus;</button>
+
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="btn-op" onclick="appendOperator('+')">+</button>
+
+            <button class="btn-zero" onclick="appendNumber('0')">0</button>
+            <button onclick="appendNumber('.')">.</button>
+            <button class="btn-equal" onclick="calculate()">=</button>
+        </div>
+
+        <p class="footer-note">Supports +, &minus;, &times;, &divide;, and % operations</p>
+    </div>
+
+    <script>
+        let currentInput = "0";
+        let expression = "";
+        let justCalculated = false;
+
+        const resultDisplay = document.getElementById("result");
+        const expressionDisplay = document.getElementById("expression");
+
+        function updateDisplay() {
+            resultDisplay.textContent = currentInput;
+            expressionDisplay.textContent = expression || "\u00A0";
+        }
+
+        function appendNumber(value) {
+            if (justCalculated) {
+                // Start fresh after a result if a number is pressed
+                currentInput = (value === ".") ? "0." : value;
+                expression = "";
+                justCalculated = false;
+                updateDisplay();
+                return;
+            }
+
+            if (value === ".") {
+                // Prevent multiple decimals in the current number segment
+                const parts = currentInput.split(/[\+\-\*\/%]/);
+                const lastPart = parts[parts.length - 1];
+                if (lastPart.includes(".")) {
+                    return;
+                }
+                if (currentInput === "" || /[\+\-\*\/%]$/.test(currentInput)) {
+                    currentInput += "0";
+                }
+            }
+
+            if (currentInput === "0" && value !== ".") {
+                currentInput = value;
+            } else {
+                currentInput += value;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(op) {
+            if (currentInput === "" && op !== "-") {
+                return;
+            }
+
+            // Allow starting with a negative number
+            if (currentInput === "0" && op === "-") {
+                currentInput = "-";
+                updateDisplay();
+                return;
+            }
+
+            justCalculated = false;
+
+            // Replace the last operator if the user presses another operator
+            if (/[\+\-\*\/%]$/.test(currentInput)) {
+                // Allow a negative sign after *, /, % (e.g., 5 * -2)
+                if (op === "-" && /[\*\/%]$/.test(currentInput)) {
+                    currentInput += op;
+                } else {
+                    // Replace trailing operator(s) cleanly
+                    currentInput = currentInput.replace(/[+\-*/%]+$/, "") + op;
+                }
+            } else {
+                currentInput += op;
+            }
+            updateDisplay();
+        }
+
+        function clearAll() {
+            currentInput = "0";
+            expression = "";
+            justCalculated = false;
+            updateDisplay();
+        }
+
+        function deleteLast() {
+            if (justCalculated) {
+                clearAll();
+                return;
+            }
+            if (currentInput.length <= 1 || (currentInput.length === 2 && currentInput.startsWith("-"))) {
+                currentInput = "0";
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            // Do not evaluate if expression ends with an operator
+            if (/[\+\-\*\/%]$/.test(currentInput) || currentInput === "") {
+                return;
+            }
+
+            try {
+                const sanitized = currentInput;
+                // Only allow digits, operators, decimal points, and spaces
+                if (!/^[0-9+\-*/%. ]+$/.test(sanitized)) {
+                    throw new Error("Invalid input");
+                }
+
+                // Evaluate using the Function constructor after validation
+                const result = Function('"use strict"; return (' + sanitized + ');')();
+
+                if (!isFinite(result)) {
+                    expression = currentInput + " =";
+                    currentInput = "Error";
+                    updateDisplay();
+                    currentInput = "0";
+                    justCalculated = true;
+                    return;
+                }
+
+                // Round to avoid floating point precision issues
+                const rounded = Math.round(result * 1000000000) / 1000000000;
+                expression = currentInput + " =";
+                currentInput = String(rounded);
+                justCalculated = true;
+                updateDisplay();
+            } catch (error) {
+                expression = currentInput + " =";
+                currentInput = "Error";
+                updateDisplay();
+                currentInput = "0";
+                justCalculated = true;
+            }
+        }
+
+        // Keyboard support
+        document.addEventListener("keydown", function (event) {
+            const key = event.key;
+
+            if (/^[0-9.]$/.test(key)) {
+                appendNumber(key);
+            } else if (["+", "-", "*", "/", "%"].includes(key)) {
+                appendOperator(key);
+            } else if (key === "Enter" || key === "=") {
+                event.preventDefault();
+                calculate();
+            } else if (key === "Backspace") {
+                deleteLast();
+            } else if (key === "Escape" || key.toLowerCase() === "c") {
+                clearAll();
+            }
+        });
+    </script>
+</body>
+</html>
